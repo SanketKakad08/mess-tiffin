@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Suryawanshi Mess & Tiffin Cloud ERP</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    .badge-pulse { animation: pulse 1.6s infinite; }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.1); }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 min-h-screen text-slate-800 antialiased selection:bg-indigo-500 selection:text-white">
+
+  <!-- Real Google reCAPTCHA Container -->
+  <div id="recaptcha-verifier-element" class="flex justify-center my-2"></div>
+
+  <!-- ========================================== -->
+  <!-- 1. CUSTOMER PORTAL (CLIENT & ORDER APP)    -->
+  <!-- ========================================== -->
+  <div id="customerSection" class="min-h-screen flex flex-col justify-between">
+    <header class="bg-indigo-900 text-white px-4 py-3 shadow-md flex justify-between items-center sticky top-0 z-40">
+      <div class="flex items-center space-x-2.5">
+        <div class="bg-amber-400 text-indigo-950 p-2 rounded-xl text-lg font-black shadow-inner">
+          <i class="fa-solid fa-utensils"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-sm sm:text-base tracking-wide">सूर्यवंशी मेस व टिफिन</h1>
+          <p class="text-[10px] text-indigo-200">Customer Cloud Self-Service</p>
+        </div>
+      </div>
+      <button onclick="triggerAdminAuth()" class="text-xs text-indigo-300 hover:text-white px-2.5 py-1.5 opacity-30 hover:opacity-100 transition rounded-lg" title="व्यवस्थापक लॉगिन">
+        <i class="fa-solid fa-shield-halved text-sm"></i>
+      </button>
+    </header>
+
+    <main class="max-w-md mx-auto w-full px-4 py-4 flex-1 space-y-4">
+
+      <!-- Today's Live Menu Card -->
+      <div class="bg-gradient-to-r from-amber-500 to-amber-600 text-white p-4 rounded-3xl shadow-sm relative overflow-hidden">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-[10px] font-black uppercase tracking-wider bg-black/20 px-2 py-0.5 rounded-md flex items-center">
+            <i class="fa-solid fa-fire text-amber-200 mr-1"></i> आजचा स्पेशल मेनू
+          </span>
+          <span id="menuDateBadge" class="text-[11px] font-semibold opacity-90"></span>
+        </div>
+        <p id="custDisplayMenu" class="text-sm font-bold tracking-wide mt-1 leading-snug">मेनू लोड होत आहे...</p>
+      </div>
+
+      <!-- Quick Action Switcher -->
+      <div class="grid grid-cols-2 gap-2 bg-slate-200/80 p-1 rounded-2xl">
+        <button onclick="toggleCustTab('order')" id="tabOrderBtn" class="py-2.5 px-3 rounded-xl font-bold text-xs bg-indigo-600 text-white shadow transition flex items-center justify-center">
+          <i class="fa-solid fa-bag-shopping mr-1.5"></i> डबा ऑर्डर करा
+        </button>
+        <button onclick="toggleCustTab('login')" id="tabLoginBtn" class="py-2.5 px-3 rounded-xl font-bold text-xs text-slate-700 hover:text-indigo-900 transition flex items-center justify-center">
+          <i class="fa-solid fa-user-check mr-1.5"></i> मासिक पास लॉगिन
+        </button>
+      </div>
+
+      <!-- TAB 1: INSTANT TIFFIN ORDER -->
+      <div id="tabOrderSection" class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200 space-y-3.5">
+        <div class="text-center pb-2 border-b border-slate-100">
+          <h2 class="text-base font-bold text-slate-800">घरपोच / मेस टिफिन ऑर्डर</h2>
+          <p class="text-[11px] text-slate-400 mt-0.5">मासिक पास नसणारे नवीन ग्राहक येथून थेट जेवण मागवू शकतात.</p>
+        </div>
+
+        <form id="instantOrderForm" class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">आपले पूर्ण नाव</label>
+            <input type="text" id="orderCustName" required placeholder="उदा. सागर काकडे" class="w-full px-3 py-2 border rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">मोबाईल नंबर (WhatsApp)</label>
+            <input type="tel" id="orderCustPhone" required maxlength="10" placeholder="९८७६५४३२१०" class="w-full px-3 py-2 border rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">जेवणाची वेळ</label>
+              <select id="orderMealType" class="w-full px-2.5 py-2 border rounded-xl text-xs font-semibold outline-none bg-slate-50">
+                <option value="दुपार (Lunch)">दुपार (Lunch)</option>
+                <option value="रात्र (Dinner)">रात्र (Dinner)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">डब्यांची संख्या</label>
+              <input type="number" id="orderQuantity" min="1" max="10" value="1" required class="w-full px-3 py-2 border rounded-xl text-sm font-bold text-center outline-none">
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">डिलिव्हरी पत्ता / रूम नंबर</label>
+            <textarea id="orderAddress" rows="2" required placeholder="फ्लॅट क्र., बिल्डिंगचे नाव, कॉलेज परिसर..." class="w-full px-3 py-2 border rounded-xl text-xs outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+          </div>
+          <button type="submit" id="btnPlaceOrder" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-2xl text-sm shadow transition flex justify-center items-center">
+            <i class="fa-solid fa-paper-plane mr-2"></i> टिफिन ऑर्डर पाठवा (मेसकडे)
+          </button>
+        </form>
+      </div>
+
+      <!-- TAB 2: MEMBER LOGIN (REAL SMS OTP) -->
+      <div id="tabLoginSection" class="hidden space-y-4">
+        
+        <div id="custAuthBox" class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200">
+          <div class="text-center mb-5">
+            <h2 class="text-base font-bold text-slate-800">मासिक सभासद लॉगिन</h2>
+            <p class="text-xs text-slate-400 mt-0.5">मोबाईल नंबर टाका, थेट SMS द्वारे खरा रियल-टाईम OTP येईल</p>
+          </div>
+
+          <!-- Mobile Input Step -->
+          <div id="phoneStep" class="space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">१०-अंकी मोबाईल नंबर</label>
+              <div class="flex items-center border rounded-xl overflow-hidden focus-within:ring-2 focus-within:ring-indigo-500 bg-white">
+                <span class="px-3 py-2.5 bg-slate-100 text-slate-600 font-bold text-xs border-r">+91</span>
+                <input type="tel" id="userMobile" placeholder="९८७६५४३२१०" maxlength="10" class="w-full px-3 py-2.5 text-sm font-semibold outline-none">
+              </div>
+            </div>
+            <button onclick="sendRealSMSOTP()" id="btnSendOtp" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-2xl text-sm shadow transition flex items-center justify-center">
+              <i class="fa-solid fa-sms mr-2"></i> Real Dynamic OTP पाठवा
+            </button>
+          </div>
+
+          <!-- Real OTP Step -->
+          <div id="otpStep" class="space-y-3 hidden">
+            <div>
+              <div class="flex justify-between items-center mb-1">
+                <label class="block text-xs font-bold text-slate-600">SMS वर आलेला नवीन ६-अंकी OTP टाका</label>
+                <span class="text-[11px] font-bold text-emerald-600"><i class="fa-solid fa-shield-halved mr-1"></i>Live Google Auth</span>
+              </div>
+              <input type="text" id="userOtp" placeholder="••••••" maxlength="6" class="w-full px-3 py-2.5 border rounded-xl text-center text-xl font-black tracking-widest outline-none focus:ring-2 focus:ring-indigo-500">
+            </div>
+            <div id="newNameBox" class="hidden">
+              <label class="block text-xs font-bold text-slate-600 mb-1">आपले पूर्ण नाव (फक्त पहिल्या वेळी)</label>
+              <input type="text" id="newUserName" placeholder="उदा. संकेत काकडे" class="w-full px-3 py-2 border rounded-xl text-sm outline-none">
+            </div>
+            <button onclick="verifyRealSMSOTP()" id="btnVerifyOtp" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-2xl text-sm shadow transition flex items-center justify-center">
+              <i class="fa-solid fa-circle-check mr-2"></i> OTP पडताळा व लॉगिन करा
+            </button>
+            <button onclick="resetAuthForm()" class="w-full text-xs text-slate-400 py-1 hover:underline">
+              नंबर बदला / पुन्हा प्रयत्न करा
+            </button>
+          </div>
+        </div>
+
+        <!-- Customer Isolated Dashboard -->
+        <div id="custHomeBox" class="space-y-4 hidden">
+          <div class="bg-gradient-to-r from-indigo-900 to-indigo-800 text-white p-5 rounded-3xl shadow-lg relative">
+            <button onclick="logoutCustomer()" class="absolute top-4 right-4 text-xs bg-indigo-950/60 hover:bg-indigo-950 px-2.5 py-1 rounded-full border border-indigo-700">
+              <i class="fa-solid fa-arrow-right-from-bracket mr-1"></i> बाहेर पडा
+            </button>
+            <span id="viewCustId" class="text-[10px] bg-amber-400 text-indigo-950 font-black px-2 py-0.5 rounded-full uppercase">SM-101</span>
+            <h2 id="viewCustName" class="text-xl font-bold mt-1">ग्राहक नाव</h2>
+            <p id="viewCustPhone" class="text-xs text-indigo-200 mt-0.5">+91 0000000000</p>
+
+            <div class="mt-4 pt-3 border-t border-indigo-700/60 flex justify-between items-end">
+              <div>
+                <p class="text-[10px] text-indigo-200 uppercase font-medium">चालू महिन्याचे अंतिम बाकी बिल (Due)</p>
+                <h3 id="viewFinalBill" class="text-3xl font-extrabold text-amber-300">₹0</h3>
+              </div>
+              <button onclick="openUpiPaymentModal()" class="bg-emerald-500 hover:bg-emerald-400 text-indigo-950 text-xs font-black px-3.5 py-2 rounded-xl shadow-md flex items-center transition">
+                <i class="fa-solid fa-qrcode mr-1.5"></i> Pay Bill
+              </button>
+            </div>
+          </div>
+
+          <!-- Leave Notice with Cut-off Protection -->
+          <div class="bg-white p-4 rounded-3xl border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-xs font-bold text-slate-800 flex items-center">
+                <i class="fa-solid fa-calendar-xmark text-rose-500 mr-1.5 text-sm"></i> आजचा डबा बंद करायचा आहे?
+              </h3>
+              <span class="text-[10px] font-bold text-slate-400">कट-ऑफ वेळ लागू</span>
+            </div>
+            <p class="text-[11px] text-slate-500 mb-3 leading-snug">दुपारच्या डब्यासाठी स. ९ वाजेपूर्वी आणि रात्रीच्या डब्यासाठी सं. ५ वाजेपूर्वी नोटीस दिली तरच कट दर वजा होईल.</p>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="requestLeaveMeal('lunch')" class="bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 py-2 rounded-xl text-xs font-bold transition">
+                दुपार डबा नको (सुट्टी)
+              </button>
+              <button onclick="requestLeaveMeal('dinner')" class="bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 py-2 rounded-xl text-xs font-bold transition">
+                रात्र डबा नको (सुट्टी)
+              </button>
+            </div>
+          </div>
+
+          <!-- Attendance Cards -->
+          <div class="bg-white p-4 rounded-3xl border border-slate-200 shadow-sm">
+            <h3 class="text-xs font-bold text-slate-700 mb-2.5">आजचे तुमचे डबे व हजेरी स्थिती:</h3>
+            <div class="grid grid-cols-2 gap-2">
+              <div id="viewLunchBox" class="p-3 rounded-2xl border text-center font-bold text-xs bg-slate-50 text-slate-700">दुपार: ० डबे</div>
+              <div id="viewDinnerBox" class="p-3 rounded-2xl border text-center font-bold text-xs bg-slate-50 text-slate-700">रात्र: ० डबे</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+    <footer class="text-center py-3 text-[11px] text-slate-400 border-t bg-white">
+      Suryawanshi Mess Cloud SaaS • Real Phone Engine
+    </footer>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- 2. OWNER ADMIN DASHBOARD (ENTERPRISE ERP)  -->
+  <!-- ========================================== -->
+  <div id="adminSection" class="hidden min-h-screen pb-16 bg-slate-100">
+    <header class="bg-slate-900 text-white px-4 py-3 shadow-md flex justify-between items-center sticky top-0 z-40">
+      <div class="flex items-center space-x-2">
+        <span class="bg-rose-600 text-[10px] font-black px-2 py-0.5 rounded uppercase tracking-wider">Master ERP</span>
+        <h2 class="font-bold text-sm">मेस बिझनेस मॅनेजर</h2>
+      </div>
+      <div class="flex items-center space-x-2">
+        <button onclick="syncToGoogleSheets()" class="bg-emerald-700 hover:bg-emerald-600 text-white text-xs px-2.5 py-1.5 rounded-lg font-bold transition flex items-center">
+          <i class="fa-brands fa-google-drive mr-1"></i> Google Sync
+        </button>
+        <button onclick="exportToCSV()" class="bg-slate-800 hover:bg-slate-700 text-emerald-400 text-xs px-2.5 py-1.5 rounded-lg border border-slate-700 font-bold transition">
+          <i class="fa-solid fa-file-excel mr-1"></i> Excel
+        </button>
+        <button onclick="openChangePinModal()" class="bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs px-2.5 py-1.5 rounded-lg border border-slate-700 font-bold transition">
+          <i class="fa-solid fa-key mr-1"></i> पिन बदला
+        </button>
+        <button onclick="exitAdminPortal()" class="bg-slate-800 hover:bg-slate-700 text-xs px-2.5 py-1.5 rounded-lg border border-slate-700 font-bold transition">
+          <i class="fa-solid fa-arrow-left mr-1"></i> Client App
+        </button>
+      </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 py-6 space-y-6">
+
+      <!-- Financial Metrics + Real Net Profit -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-white p-4 rounded-3xl border border-slate-200 shadow-sm">
+          <p class="text-[11px] font-bold text-slate-400 uppercase">एकूण बिलिंग (Revenue)</p>
+          <h3 id="statTotalIncome" class="text-2xl font-black text-slate-800 mt-1">₹0</h3>
+        </div>
+        <div class="bg-emerald-50/70 p-4 rounded-3xl border border-emerald-200 shadow-sm">
+          <p class="text-[11px] font-bold text-emerald-700 uppercase">जमा रक्कम (Paid)</p>
+          <h3 id="statTotalPaid" class="text-2xl font-black text-emerald-700 mt-1">₹0</h3>
+        </div>
+        <div class="bg-rose-50/70 p-4 rounded-3xl border border-rose-200 shadow-sm">
+          <p class="text-[11px] font-bold text-rose-700 uppercase">बाकी वसुली (Pending Due)</p>
+          <h3 id="statTotalPending" class="text-2xl font-black text-rose-700 mt-1">₹0</h3>
+        </div>
+        <div class="bg-indigo-50/70 p-4 rounded-3xl border border-indigo-200 shadow-sm">
+          <div class="flex justify-between items-center">
+            <p class="text-[11px] font-bold text-indigo-700 uppercase">निव्वळ नफा (Net Profit)</p>
+            <button onclick="openExpenseModal()" class="text-[10px] font-bold bg-indigo-600 text-white px-2 py-0.5 rounded-md shadow hover:bg-indigo-700">+ खर्च</button>
+          </div>
+          <h3 id="statNetProfit" class="text-2xl font-black text-indigo-900 mt-1">₹0</h3>
+          <p class="text-[10px] text-indigo-600/80 mt-0.5">एकूण खर्च: <span id="statTotalExpenses">₹0</span></p>
+        </div>
+      </section>
+
+      <!-- LIVE INCOMING ORDERS SECTION -->
+      <section class="bg-white p-5 rounded-3xl border-2 border-indigo-200 shadow-sm">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+          <div class="flex items-center space-x-2">
+            <span class="w-2.5 h-2.5 bg-emerald-500 rounded-full badge-pulse"></span>
+            <h3 class="font-bold text-slate-800 text-base">नवीन आलेल्या ऑनलाईन टिफिन ऑर्डर्स (Live Alarm)</h3>
+          </div>
+          <div class="flex items-center space-x-2">
+            <button onclick="playNotificationAudio()" class="text-[11px] bg-slate-100 hover:bg-slate-200 px-2 py-1 rounded-lg text-slate-600 font-semibold">
+              <i class="fa-solid fa-volume-high mr-1"></i> साऊंड टेस्ट
+            </button>
+            <span id="statOrderCountBadge" class="bg-indigo-600 text-white text-xs font-bold px-2.5 py-0.5 rounded-full">0 Orders</span>
+          </div>
+        </div>
+        <div id="adminLiveOrdersList" class="mt-3 divide-y divide-slate-100 max-h-56 overflow-y-auto">
+          <p class="text-center text-xs text-slate-400 py-6">सध्या कोणतीही नवीन ऑर्डर आलेली नाही.</p>
+        </div>
+      </section>
+
+      <!-- Menu Editor & Daily Attendance (+ / -) -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- Today's Menu -->
+        <div class="lg:col-span-1 bg-white p-5 rounded-3xl border border-slate-200 space-y-4 h-fit">
+          <h3 class="font-bold text-sm text-slate-800 flex items-center">
+            <i class="fa-solid fa-utensils text-amber-500 mr-2"></i> आजचा मेनू अपडेट करा
+          </h3>
+          <div>
+            <textarea id="adminMenuInput" rows="3" placeholder="उदा. काजू करी, गरमागरम चपाती, जिरा राईस, डाळ फ्राय..." class="w-full px-3 py-2 border rounded-xl text-xs outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+            <button onclick="saveTodayMenu()" class="w-full mt-2 bg-amber-500 hover:bg-amber-600 text-indigo-950 font-bold py-2 rounded-xl text-xs shadow transition">
+              मेनू ब्रॉडकास्ट करा (सर्व ग्राहकांना दिसेल)
+            </button>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100">
+            <label class="block text-xs font-bold text-slate-600 mb-1">मेस UPI आयडी (GPay/PhonePe साठी)</label>
+            <div class="flex space-x-1.5">
+              <input type="text" id="adminUpiInput" placeholder="9876543210@ybl" class="w-full px-3 py-1.5 border rounded-xl text-xs outline-none">
+              <button onclick="saveAdminUpi()" class="bg-indigo-600 text-white font-bold text-xs px-3 rounded-xl hover:bg-indigo-700">सेव्ह</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Attendance Counter -->
+        <div class="lg:col-span-2 bg-white p-5 rounded-3xl border border-slate-200">
+          <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center pb-3 border-b border-slate-100 gap-2">
+            <div>
+              <h3 class="font-bold text-slate-800 text-base">दैनंदिन डबे मोजणी (+ / -)</h3>
+              <p class="text-xs text-slate-400">आजचे एकूण डबे: <span id="statTotalMealsToday" class="font-bold text-indigo-600">0</span> (दुपार: <span id="statLunchToday">0</span> | रात्र: <span id="statDinnerToday">0</span>)</p>
+            </div>
+            <input type="date" id="adminDateSelector" class="border rounded-xl px-2.5 py-1 text-xs font-semibold bg-slate-50 outline-none">
+          </div>
+          <div id="adminAttendanceList" class="mt-3 divide-y divide-slate-100 max-h-[380px] overflow-y-auto pr-1">
+            <p class="text-center text-xs text-slate-400 py-6">लोड होत आहे...</p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Member Ledger Table -->
+      <div class="bg-white p-5 rounded-3xl border border-slate-200">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-3 gap-2">
+          <div>
+            <h3 class="font-bold text-slate-800 text-base">ग्राहकांचे खाते, जमा-बाकी (Ledger) आणि WhatsApp बिल</h3>
+            <p class="text-xs text-slate-400">प्रत्येक सदस्याची अंतिम देय रक्कम, शिल्लक बाकी आणि थेट WhatsApp बिलिंग.</p>
+          </div>
+          <button onclick="sendBulkPendingBills()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl shadow transition">
+            <i class="fa-brands fa-whatsapp mr-1"></i> सर्वांना बाकी बिल पाठवा
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm" id="ledgerTable">
+            <thead>
+              <tr class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
+                <th class="py-2.5 px-3">ID</th>
+                <th class="py-2.5 px-3">नाव</th>
+                <th class="py-2.5 px-3">पास</th>
+                <th class="py-2.5 px-3">सूट</th>
+                <th class="py-2.5 px-3 font-bold text-slate-800">अंतिम बिल</th>
+                <th class="py-2.5 px-3 font-bold text-emerald-700">जमा</th>
+                <th class="py-2.5 px-3 font-bold text-rose-600">बाकी</th>
+                <th class="py-2.5 px-3 text-center">कृती</th>
+              </tr>
+            </thead>
+            <tbody id="adminBillingBody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- MODAL: ADD DAILY EXPENSE -->
+  <div id="expenseModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white max-w-sm w-full p-5 rounded-3xl shadow-2xl space-y-3">
+      <h3 class="font-bold text-base text-slate-800 flex items-center">
+        <i class="fa-solid fa-coins text-amber-500 mr-2"></i> मेसचा दैनंदिन खर्च नोंदवा
+      </h3>
+      <div>
+        <label class="block text-xs font-bold text-slate-600 mb-1">खर्चाचा तपशील</label>
+        <input type="text" id="expenseTitle" placeholder="उदा. भाजीपाला, दूध, गॅस, किराणा..." class="w-full px-3 py-2 border rounded-xl text-xs outline-none">
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-600 mb-1">रक्कम (₹)</label>
+        <input type="number" id="expenseAmount" placeholder="५००" class="w-full px-3 py-2 border rounded-xl text-sm font-bold text-rose-600 outline-none">
+      </div>
+      <div class="flex items-center space-x-2 pt-2">
+        <button onclick="closeExpenseModal()" class="w-1/2 py-2 rounded-xl border text-xs font-bold text-slate-600">रद्द</button>
+        <button onclick="saveDailyExpense()" class="w-1/2 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow">जतन करा</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CUSTOMER UPI PAYMENT QR -->
+  <div id="upiModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white max-w-xs w-full p-5 rounded-3xl shadow-2xl text-center space-y-3">
+      <h3 class="font-bold text-sm text-slate-800">PhonePe / GPay द्वारे बिल भरा</h3>
+      <div id="qrCodeContainer" class="bg-slate-50 p-3 rounded-2xl border border-slate-200 flex justify-center">
+        <img id="dynamicQrImage" src="" alt="Payment QR Code" class="w-44 h-44 object-contain">
+      </div>
+      <p class="text-xs font-bold text-slate-700">एकूण देय बाकी: <span id="upiPayAmount" class="text-emerald-600 font-extrabold text-sm">₹0</span></p>
+      <button onclick="closeUpiPaymentModal()" class="w-full py-2 rounded-xl bg-slate-800 text-white text-xs font-bold">बंद करा</button>
+    </div>
+  </div>
+
+  <!-- MODAL: RECORD PAYMENT ENTRY -->
+  <div id="payModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white max-w-sm w-full p-5 rounded-3xl shadow-2xl space-y-3">
+      <h3 class="font-bold text-base text-slate-800 flex items-center">
+        <i class="fa-solid fa-money-bill-wave text-emerald-600 mr-2"></i> ग्राहकाची जमा रक्कम नोंदवा
+      </h3>
+      <input type="hidden" id="payDocId">
+      <p id="payCustomerName" class="text-sm font-bold text-slate-700"></p>
+      <div>
+        <label class="block text-xs font-bold text-slate-600 mb-1">आता जमा झालेली रक्कम (₹)</label>
+        <input type="number" id="payAmountInput" class="w-full px-3 py-2 border rounded-xl text-base font-bold text-emerald-700 outline-none">
+      </div>
+      <div class="flex items-center space-x-2 pt-2">
+        <button onclick="closePayModal()" class="w-1/2 py-2 rounded-xl border text-xs font-bold text-slate-600">रद्द</button>
+        <button onclick="savePaymentEntry()" class="w-1/2 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow">जमा नोंदवा</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EDIT CUSTOMER -->
+  <div id="editCustModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white max-w-sm w-full p-5 rounded-3xl shadow-2xl space-y-3">
+      <h3 class="font-bold text-sm text-slate-800 flex items-center">
+        <i class="fa-solid fa-user-pen text-indigo-600 mr-2"></i> ग्राहक माहिती अपडेट करा
+      </h3>
+      <input type="hidden" id="editDocId">
+      <div>
+        <label class="block text-xs font-bold text-slate-600 mb-1">नाव</label>
+        <input type="text" id="editName" class="w-full px-3 py-1.5 border rounded-xl text-xs outline-none">
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-600 mb-1">मोबाईल</label>
+        <input type="tel" id="editPhone" maxlength="10" class="w-full px-3 py-1.5 border rounded-xl text-xs outline-none">
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">मासिक पास (₹)</label>
+          <input type="number" id="editMonthlyFee" class="w-full px-3 py-1.5 border rounded-xl text-xs outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">कट दर (₹/डबा)</label>
+          <input type="number" id="editCutRate" class="w-full px-3 py-1.5 border rounded-xl text-xs outline-none">
+        </div>
+      </div>
+      <div class="flex items-center space-x-2 pt-2">
+        <button onclick="closeEditModal()" class="w-1/2 py-2 rounded-xl border text-xs font-bold text-slate-600">रद्द</button>
+        <button onclick="saveCustomerChanges()" class="w-1/2 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow">अपडेट करा</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CHANGE ADMIN PIN -->
+  <div id="pinModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white max-w-sm w-full p-5 rounded-3xl shadow-2xl space-y-3">
+      <h3 class="font-bold text-base text-slate-800 flex items-center">
+        <i class="fa-solid fa-key text-amber-500 mr-2"></i> ॲडमिन सिक्युरिटी पिन बदला
+      </h3>
+      <div>
+        <label class="block text-xs font-bold text-slate-600 mb-1">चालू असलेला (जुना) पिन</label>
+        <input type="password" id="currentPinInput" maxlength="4" placeholder="••••" class="w-full px-3 py-2 border rounded-xl text-center text-sm font-bold tracking-widest outline-none">
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-600 mb-1">नवीन ४-अंकी पिन</label>
+        <input type="password" id="newPinInput" maxlength="4" placeholder="••••" class="w-full px-3 py-2 border rounded-xl text-center text-sm font-bold tracking-widest outline-none">
+      </div>
+      <div class="flex items-center space-x-2 pt-2">
+        <button onclick="closeChangePinModal()" class="w-1/2 py-2 rounded-xl border text-xs font-bold text-slate-600">रद्द</button>
+        <button onclick="saveNewAdminPin()" class="w-1/2 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow">जतन करा</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase Modular Scripts -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import { 
+      getFirestore, 
+      collection, 
+      addDoc, 
+      doc, 
+      updateDoc, 
+      setDoc, 
+      onSnapshot 
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js";
+    import { 
+      getAuth, 
+      RecaptchaVerifier, 
+      signInWithPhoneNumber 
+    } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyC1_cM21arpt4ydN7xV_3EKVkQHJU8rsJo",
+      authDomain: "mess-tracker-bef7f.firebaseapp.com",
+      projectId: "mess-tracker-bef7f",
+      storageBucket: "mess-tracker-bef7f.firebasestorage.app",
+      messagingSenderId: "854886576647",
+      appId: "1:854886576647:web:b1efa8dc85923dab993fa2"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    let customers = [];
+    let todayAttendance = {};
+    let incomingOrders = [];
+    let totalExpensesSum = 0;
+    let activeCustomer = null;
+    let confirmationResultObj = null;
+    let adminSecurityPin = "9999";
+    let adminUpiId = "9876543210@ybl";
+    let previousOrdersCount = 0;
+
+    const adminDate = document.getElementById("adminDateSelector");
+    adminDate.value = new Date().toISOString().split('T')[0];
+    document.getElementById("menuDateBadge").innerText = new Date().toLocaleDateString('mr-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+
+    // Audio Alert Synthesizer
+    window.playNotificationAudio = () => {
+      try {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(587.33, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.15);
+        gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.4);
+      } catch (e) {
+        console.log("Audio alert blocked:", e);
+      }
+    };
+
+    // Tab Toggle
+    window.toggleCustTab = (tab) => {
+      const orderSec = document.getElementById("tabOrderSection");
+      const loginSec = document.getElementById("tabLoginSection");
+      const orderBtn = document.getElementById("tabOrderBtn");
+      const loginBtn = document.getElementById("tabLoginBtn");
+
+      if (tab === 'order') {
+        orderSec.classList.remove("hidden");
+        loginSec.classList.add("hidden");
+        orderBtn.className = "py-2.5 px-3 rounded-xl font-bold text-xs bg-indigo-600 text-white shadow transition flex items-center justify-center";
+        loginBtn.className = "py-2.5 px-3 rounded-xl font-bold text-xs text-slate-700 hover:text-indigo-900 transition flex items-center justify-center";
+      } else {
+        orderSec.classList.add("hidden");
+        loginSec.classList.remove("hidden");
+        loginBtn.className = "py-2.5 px-3 rounded-xl font-bold text-xs bg-indigo-600 text-white shadow transition flex items-center justify-center";
+        orderBtn.className = "py-2.5 px-3 rounded-xl font-bold text-xs text-slate-700 hover:text-indigo-900 transition flex items-center justify-center";
+      }
+    };
+
+    // Firebase Listeners
+    onSnapshot(doc(db, "settings", "global"), (snap) => {
+      if (snap.exists()) {
+        const d = snap.data();
+        if (d.pin) adminSecurityPin = d.pin;
+        if (d.upi) {
+          adminUpiId = d.upi;
+          document.getElementById("adminUpiInput").value = d.upi;
+        }
+        if (d.menu) {
+          document.getElementById("custDisplayMenu").innerText = d.menu;
+          document.getElementById("adminMenuInput").value = d.menu;
+        } else {
+          document.getElementById("custDisplayMenu").innerText = "आजचा मेनू: चपाती, भाजी, डाळ, भात व स्पेशल गोड पदार्थ.";
+        }
+      }
+    });
+
+    onSnapshot(collection(db, "customers"), (snap) => {
+      customers = [];
+      snap.forEach(d => customers.push({ docId: d.id, ...d.data() }));
+      loadDailyAttendance(adminDate.value);
+      if (activeCustomer) refreshCustomerView();
+    });
+
+    adminDate.addEventListener("change", () => loadDailyAttendance(adminDate.value));
+
+    function loadDailyAttendance(dateVal) {
+      onSnapshot(collection(db, `attendance_${dateVal}`), (snap) => {
+        todayAttendance = {};
+        snap.forEach(d => todayAttendance[d.id] = d.data());
+        renderAdminUI();
+        if (activeCustomer) refreshCustomerView();
+      });
+    }
+
+    onSnapshot(collection(db, "orders"), (snap) => {
+      incomingOrders = [];
+      snap.forEach(d => incomingOrders.push({ orderId: d.id, ...d.data() }));
+
+      if (incomingOrders.length > previousOrdersCount && previousOrdersCount !== 0) {
+        playNotificationAudio();
+      }
+      previousOrdersCount = incomingOrders.length;
+      renderIncomingOrders();
+    });
+
+    onSnapshot(collection(db, "expenses"), (snap) => {
+      totalExpensesSum = 0;
+      snap.forEach(d => totalExpensesSum += Number(d.data().amount || 0));
+      document.getElementById("statTotalExpenses").innerText = "₹" + totalExpensesSum;
+      renderAdminUI();
+    });
+
+    // Instant Order
+    const orderForm = document.getElementById("instantOrderForm");
+    orderForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("btnPlaceOrder");
+      btn.innerText = "ऑर्डर पाठवत आहे...";
+      btn.disabled = true;
+
+      const orderData = {
+        name: document.getElementById("orderCustName").value.trim(),
+        phone: document.getElementById("orderCustPhone").value.trim(),
+        mealType: document.getElementById("orderMealType").value,
+        quantity: Number(document.getElementById("orderQuantity").value),
+        address: document.getElementById("orderAddress").value.trim(),
+        timestamp: new Date().toLocaleTimeString('mr-IN', { hour: '2-digit', minute: '2-digit' }),
+        status: "Pending"
+      };
+
+      try {
+        await addDoc(collection(db, "orders"), orderData);
+        alert("आपली टिफिन ऑर्डर मेस व्यवस्थापकाकडे यशस्वीरित्या नोंदवली गेली आहे!");
+        orderForm.reset();
+      } catch (err) {
+        alert("त्रुटी: " + err.message);
+      } finally {
+        btn.innerHTML = `<i class="fa-solid fa-paper-plane mr-2"></i> टिफिन ऑर्डर पाठवा (मेसकडे)`;
+        btn.disabled = false;
+      }
+    });
+
+    // ====================================================
+    // REAL WORLD DYNAMIC LIVE SMS OTP VERIFICATION (NO FIXED CODE)
+    // ====================================================
+    window.sendRealSMSOTP = async () => {
+      const phone = document.getElementById("userMobile").value.trim();
+      const btn = document.getElementById("btnSendOtp");
+
+      if (phone.length !== 10 || isNaN(phone)) {
+        alert("कृपया अचूक १०-अंकी मोबाईल नंबर प्रविष्ट करा!");
+        return;
+      }
+
+      const fullPhoneNumber = "+91" + phone;
+
+      // Clean Previous Verifier Instance
+      if (window.recaptchaVerifier) {
+        try {
+          window.recaptchaVerifier.clear();
+        } catch (e) {}
+        window.recaptchaVerifier = null;
+      }
+
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-2"></i> नवीन OTP पाठवत आहे...`;
+      btn.disabled = true;
+
+      try {
+        window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-verifier-element', {
+          'size': 'invisible'
+        });
+
+        // Trigger Google Live SMS Dispatch
+        confirmationResultObj = await signInWithPhoneNumber(auth, fullPhoneNumber, window.recaptchaVerifier);
+
+        alert(`मोबाईल क्रमांक +91 ${phone} वर थेट Google कडून नवीन Real-Time SMS OTP पाठवला आहे!`);
+
+        const exists = customers.find(c => c.phone === phone);
+        document.getElementById("phoneStep").classList.add("hidden");
+        document.getElementById("otpStep").classList.remove("hidden");
+        document.getElementById("newNameBox").classList.toggle("hidden", !!exists);
+      } catch (error) {
+        console.error("Firebase SMS OTP Error:", error);
+        alert("SMS पाठवताना त्रुटी: " + (error.message || error.code));
+        if (window.recaptchaVerifier) {
+          try { window.recaptchaVerifier.clear(); } catch(e){}
+          window.recaptchaVerifier = null;
+        }
+      } finally {
+        btn.innerHTML = `<i class="fa-solid fa-sms mr-2"></i> Real Dynamic OTP पाठवा`;
+        btn.disabled = false;
+      }
+    };
+
+    window.verifyRealSMSOTP = async () => {
+      const enteredOtp = document.getElementById("userOtp").value.trim();
+      const phone = document.getElementById("userMobile").value.trim();
+      const btn = document.getElementById("btnVerifyOtp");
+
+      if (enteredOtp.length !== 6 || isNaN(enteredOtp)) {
+        alert("कृपया SMS वर आलेला अचूक ६-अंकी OTP टाका!");
+        return;
+      }
+
+      if (!confirmationResultObj) {
+        alert("कृपया आधी मोबाईल नंबर टाकून नवीन OTP मागवा!");
+        return;
+      }
+
+      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin mr-2"></i> पडताळणी सुरू आहे...`;
+      btn.disabled = true;
+
+      try {
+        await confirmationResultObj.confirm(enteredOtp);
+
+        let existing = customers.find(c => c.phone === phone);
+        if (!existing) {
+          const name = document.getElementById("newUserName").value.trim();
+          if (!name) {
+            alert("कृपया आपले पूर्ण नाव टाका!");
+            btn.innerHTML = `<i class="fa-solid fa-circle-check mr-2"></i> OTP पडताळा व लॉगिन करा`;
+            btn.disabled = false;
+            return;
+          }
+          const autoGeneratedId = `SM-${101 + customers.length}`;
+          const newRef = await addDoc(collection(db, "customers"), {
+            customId: autoGeneratedId,
+            name, phone, monthlyFee: 3000, cutRate: 50, paidAmount: 0, createdAt: new Date().toISOString()
+          });
+          activeCustomer = { docId: newRef.id, customId: autoGeneratedId, name, phone, monthlyFee: 3000, cutRate: 50, paidAmount: 0 };
+        } else {
+          activeCustomer = existing;
+        }
+
+        document.getElementById("custAuthBox").classList.add("hidden");
+        document.getElementById("custHomeBox").classList.remove("hidden");
+        refreshCustomerView();
+      } catch (error) {
+        alert("अवैध किंवा चुकीचा OTP! कृपया SMS मध्ये आलेला ताजा कोड टाका.");
+      } finally {
+        btn.innerHTML = `<i class="fa-solid fa-circle-check mr-2"></i> OTP पडताळा व लॉगिन करा`;
+        btn.disabled = false;
+      }
+    };
+
+    function refreshCustomerView() {
+      if (!activeCustomer) return;
+      const latest = customers.find(c => c.phone === activeCustomer.phone) || activeCustomer;
+
+      document.getElementById("viewCustId").innerText = latest.customId || "SM-101";
+      document.getElementById("viewCustName").innerText = latest.name;
+      document.getElementById("viewCustPhone").innerText = "+91 " + latest.phone;
+
+      const att = todayAttendance[latest.docId] || { lunch: 1, dinner: 1 };
+      const lunch = (att.lunch !== undefined) ? Number(att.lunch) : 1;
+      const dinner = (att.dinner !== undefined) ? Number(att.dinner) : 1;
+
+      let skipped = 0;
+      if (lunch === 0) skipped++;
+      if (dinner === 0) skipped++;
+
+      const finalBill = latest.monthlyFee - (skipped * latest.cutRate);
+      const paid = Number(latest.paidAmount || 0);
+      const due = Math.max(0, finalBill - paid);
+
+      document.getElementById("viewFinalBill").innerText = "₹" + due;
+      document.getElementById("upiPayAmount").innerText = "₹" + due;
+
+      document.getElementById("viewLunchBox").innerHTML = `दुपार: <span class="font-black text-indigo-600">${lunch} डबे</span>`;
+      document.getElementById("viewDinnerBox").innerHTML = `रात्र: <span class="font-black text-indigo-600">${dinner} डबे</span>`;
+
+      const qrData = `upi://pay?pa=${adminUpiId}&pn=SuryawanshiMess&am=${due}&cu=INR`;
+      document.getElementById("dynamicQrImage").src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(qrData)}`;
+    }
+
+    // Leave Cut-off Action
+    window.requestLeaveMeal = async (mealType) => {
+      const currentHour = new Date().getHours();
+      if (mealType === 'lunch' && currentHour >= 9) {
+        alert("दुपारच्या डब्याची सुट्टी नोंदवण्यासाठी सकाळी ९ वाजेची मुदत संपली आहे!");
+        return;
+      }
+      if (mealType === 'dinner' && currentHour >= 17) {
+        alert("रात्रीच्या डब्याची सुट्टी नोंदवण्यासाठी संध्याकाळी ५ वाजेची मुदत संपली आहे!");
+        return;
+      }
+
+      const today = new Date().toISOString().split('T')[0];
+      const cur = todayAttendance[activeCustomer.docId] || { lunch: 1, dinner: 1 };
+      cur[mealType] = 0;
+      await setDoc(doc(db, `attendance_${today}`, activeCustomer.docId), cur);
+      alert(`आजचा ${mealType === 'lunch' ? 'दुपारचा' : 'रात्रीचा'} डबा रद्द करण्यात आला आहे.`);
+    };
+
+    window.openUpiPaymentModal = () => document.getElementById("upiModal").classList.remove("hidden");
+    window.closeUpiPaymentModal = () => document.getElementById("upiModal").classList.add("hidden");
+
+    window.resetAuthForm = () => {
+      document.getElementById("phoneStep").classList.remove("hidden");
+      document.getElementById("otpStep").classList.add("hidden");
+      document.getElementById("userOtp").value = "";
+    };
+
+    window.logoutCustomer = () => {
+      activeCustomer = null;
+      document.getElementById("custHomeBox").classList.add("hidden");
+      document.getElementById("custAuthBox").classList.remove("hidden");
+      resetAuthForm();
+    };
+
+    // Admin Access
+    window.triggerAdminAuth = () => {
+      const pin = prompt("मेस व्यवस्थापक सिक्युरिटी पिन टाका:");
+      if (pin === adminSecurityPin) {
+        document.getElementById("customerSection").classList.add("hidden");
+        document.getElementById("adminSection").classList.remove("hidden");
+      } else if (pin !== null) {
+        alert("अवैध पिन!");
+      }
+    };
+
+    window.exitAdminPortal = () => {
+      document.getElementById("adminSection").classList.add("hidden");
+      document.getElementById("customerSection").classList.remove("hidden");
+    };
+
+    window.saveTodayMenu = async () => {
+      const menu = document.getElementById("adminMenuInput").value.trim();
+      await setDoc(doc(db, "settings", "global"), { menu: menu }, { merge: true });
+      alert("आजचा मेनू सर्व ग्राहकांसाठी सेव्ह झाला!");
+    };
+
+    window.saveAdminUpi = async () => {
+      const upi = document.getElementById("adminUpiInput").value.trim();
+      await setDoc(doc(db, "settings", "global"), { upi: upi }, { merge: true });
+      alert("UPI आयडी अपडेट झाला!");
+    };
+
+    // Orders UI
+    function renderIncomingOrders() {
+      const container = document.getElementById("adminLiveOrdersList");
+      document.getElementById("statOrderCountBadge").innerText = `${incomingOrders.length} Orders`;
+
+      if (incomingOrders.length === 0) {
+        container.innerHTML = `<p class="text-center text-xs text-slate-400 py-6">सध्या कोणतीही नवीन ऑर्डर आलेली नाही.</p>`;
+        return;
+      }
+
+      container.innerHTML = incomingOrders.map(o => `
+        <div class="py-3 flex flex-col sm:flex-row justify-between sm:items-center gap-2">
+          <div>
+            <div class="flex items-center space-x-2">
+              <span class="text-xs font-bold text-slate-800">${o.name}</span>
+              <span class="text-[10px] font-semibold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">${o.mealType} - ${o.quantity} डबे</span>
+              <span class="text-[10px] text-slate-400">${o.timestamp}</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5"><i class="fa-solid fa-location-dot text-rose-500 mr-1"></i> ${o.address} • <i class="fa-solid fa-phone text-indigo-500 mr-1"></i> ${o.phone}</p>
+          </div>
+          <div class="flex items-center space-x-2">
+            <a href="tel:${o.phone}" class="bg-indigo-50 text-indigo-700 text-xs px-2.5 py-1 rounded-lg font-bold">कॉल करा</a>
+            <a href="https://wa.me/91${o.phone}?text=नमस्कार ${o.name}, आपली टिफिन ऑर्डर स्वीकारली आहे." target="_blank" class="bg-emerald-500 text-white text-xs px-2.5 py-1 rounded-lg font-bold">WhatsApp</a>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Admin UI
+    function renderAdminUI() {
+      const attList = document.getElementById("adminAttendanceList");
+      const billBody = document.getElementById("adminBillingBody");
+
+      let totalLunch = 0, totalDinner = 0, totalIncomeSum = 0, totalPaidSum = 0, totalPendingSum = 0;
+
+      attList.innerHTML = customers.map(cust => {
+        const att = todayAttendance[cust.docId] || { lunch: 1, dinner: 1 };
+        const lunch = (att.lunch !== undefined) ? Number(att.lunch) : 1;
+        const dinner = (att.dinner !== undefined) ? Number(att.dinner) : 1;
+
+        totalLunch += lunch;
+        totalDinner += dinner;
+
+        return `
+          <div class="py-2.5 flex justify-between items-center">
+            <div>
+              <span class="text-[10px] font-black bg-indigo-100 text-indigo-700 px-1.5 py-0.5 rounded">${cust.customId || 'SM-100'}</span>
+              <span class="font-bold text-xs text-slate-800 ml-1">${cust.name}</span>
+            </div>
+            <div class="flex items-center space-x-3">
+              <div class="flex items-center space-x-1 bg-emerald-50 px-2 py-1 rounded-xl border border-emerald-200">
+                <span class="text-[10px] font-bold text-emerald-800">दुपार:</span>
+                <button onclick="window.updateTiffinCount('${cust.docId}', 'lunch', -1)" class="w-5 h-5 bg-white text-emerald-700 font-bold rounded border text-xs">-</button>
+                <span class="w-4 text-center font-bold text-xs">${lunch}</span>
+                <button onclick="window.updateTiffinCount('${cust.docId}', 'lunch', 1)" class="w-5 h-5 bg-white text-emerald-700 font-bold rounded border text-xs">+</button>
+              </div>
+              <div class="flex items-center space-x-1 bg-blue-50 px-2 py-1 rounded-xl border border-blue-200">
+                <span class="text-[10px] font-bold text-blue-800">रात्र:</span>
+                <button onclick="window.updateTiffinCount('${cust.docId}', 'dinner', -1)" class="w-5 h-5 bg-white text-blue-700 font-bold rounded border text-xs">-</button>
+                <span class="w-4 text-center font-bold text-xs">${dinner}</span>
+                <button onclick="window.updateTiffinCount('${cust.docId}', 'dinner', 1)" class="w-5 h-5 bg-white text-blue-700 font-bold rounded border text-xs">+</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById("statLunchToday").innerText = totalLunch;
+      document.getElementById("statDinnerToday").innerText = totalDinner;
+      document.getElementById("statTotalMealsToday").innerText = totalLunch + totalDinner;
+
+      billBody.innerHTML = customers.map(cust => {
+        const att = todayAttendance[cust.docId] || { lunch: 1, dinner: 1 };
+        let skipped = 0;
+        if (att.lunch === 0) skipped++;
+        if (att.dinner === 0) skipped++;
+
+        const cut = skipped * cust.cutRate;
+        const finalBill = cust.monthlyFee - cut;
+        const paid = Number(cust.paidAmount || 0);
+        const due = Math.max(0, finalBill - paid);
+
+        totalIncomeSum += finalBill;
+        totalPaidSum += paid;
+        totalPendingSum += due;
+
+        return `
+          <tr class="hover:bg-slate-50 border-b border-slate-100">
+            <td class="py-2.5 px-3 font-mono font-bold text-indigo-700">${cust.customId || 'SM-100'}</td>
+            <td class="py-2.5 px-3 font-medium text-slate-800">${cust.name}</td>
+            <td class="py-2.5 px-3">₹${cust.monthlyFee}</td>
+            <td class="py-2.5 px-3 text-rose-500">-₹${cut}</td>
+            <td class="py-2.5 px-3 font-bold">₹${finalBill}</td>
+            <td class="py-2.5 px-3 font-bold text-emerald-600">₹${paid}</td>
+            <td class="py-2.5 px-3 font-bold text-rose-600">₹${due}</td>
+            <td class="py-2.5 px-3 text-center">
+              <div class="flex items-center justify-center space-x-1">
+                <button onclick="window.openPayModal('${cust.docId}', '${cust.name}', ${finalBill}, ${paid})" class="bg-emerald-600 text-white text-[11px] px-2 py-1 rounded font-bold">जमा नोंद</button>
+                <button onclick="window.sendAdminBill('${cust.customId || 'SM-100'}', '${cust.name}', '${cust.phone}', ${finalBill}, ${paid}, ${due})" class="bg-emerald-50 text-emerald-700 border border-emerald-300 text-[11px] px-1.5 py-1 rounded font-bold"><i class="fa-brands fa-whatsapp"></i></button>
+                <button onclick="window.openEditCustomer('${cust.docId}')" class="bg-slate-100 text-slate-700 text-[11px] px-1.5 py-1 rounded font-bold"><i class="fa-solid fa-pen"></i></button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById("statTotalIncome").innerText = "₹" + totalIncomeSum;
+      document.getElementById("statTotalPaid").innerText = "₹" + totalPaidSum;
+      document.getElementById("statTotalPending").innerText = "₹" + totalPendingSum;
+      document.getElementById("statNetProfit").innerText = "₹" + (totalIncomeSum - totalExpensesSum);
+    }
+
+    window.updateTiffinCount = async (docId, type, change) => {
+      const d = adminDate.value;
+      const cur = todayAttendance[docId] || { lunch: 1, dinner: 1 };
+      cur[type] = Math.max(0, ((cur[type] !== undefined) ? Number(cur[type]) : 1) + change);
+      await setDoc(doc(db, `attendance_${d}`, docId), cur);
+    };
+
+    // Expenses
+    window.openExpenseModal = () => document.getElementById("expenseModal").classList.remove("hidden");
+    window.closeExpenseModal = () => document.getElementById("expenseModal").classList.add("hidden");
+
+    window.saveDailyExpense = async () => {
+      const title = document.getElementById("expenseTitle").value.trim();
+      const amt = Number(document.getElementById("expenseAmount").value);
+      if (!title || isNaN(amt) || amt <= 0) return alert("वैध माहिती टाका!");
+
+      await addDoc(collection(db, "expenses"), { title, amount: amt, date: new Date().toISOString() });
+      closeExpenseModal();
+      document.getElementById("expenseTitle").value = "";
+      document.getElementById("expenseAmount").value = "";
+    };
+
+    // Google Sync
+    window.syncToGoogleSheets = () => {
+      const syncData = customers.map(c => {
+        const att = todayAttendance[c.docId] || { lunch: 1, dinner: 1 };
+        let skipped = 0;
+        if (att.lunch === 0) skipped++;
+        if (att.dinner === 0) skipped++;
+        const finalBill = c.monthlyFee - (skipped * c.cutRate);
+        const paid = Number(c.paidAmount || 0);
+        const due = Math.max(0, finalBill - paid);
+        return {
+          id: c.customId || 'SM-100',
+          name: c.name,
+          phone: c.phone,
+          fee: c.monthlyFee,
+          cut: skipped * c.cutRate,
+          finalBill: finalBill,
+          paid: paid,
+          due: due
+        };
+      });
+
+      const jsonStr = JSON.stringify(syncData);
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `Google_Drive_Backup_${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+      alert("सर्व डेटा Google Backup JSON स्वरूपात सेव्ह झाला आहे!");
+    };
+
+    // Bulk WhatsApp Notification
+    window.sendBulkPendingBills = () => {
+      const pendingUsers = customers.filter(c => {
+        const att = todayAttendance[c.docId] || { lunch: 1, dinner: 1 };
+        let skipped = 0;
+        if (att.lunch === 0) skipped++;
+        if (att.dinner === 0) skipped++;
+        const finalBill = c.monthlyFee - (skipped * c.cutRate);
+        const paid = Number(c.paidAmount || 0);
+        return (finalBill - paid) > 0;
+      });
+
+      if (pendingUsers.length === 0) {
+        alert("अभिनंदन! एकाही ग्राहकाची बाकी शिल्लक नाही.");
+        return;
+      }
+
+      alert(`एकूण ${pendingUsers.length} ग्राहकांचे बिल बाकी आहे. एकामागून एक WhatsApp विंडो उघडत आहेत...`);
+      pendingUsers.forEach((u, i) => {
+        setTimeout(() => {
+          const att = todayAttendance[u.docId] || { lunch: 1, dinner: 1 };
+          let skipped = 0;
+          if (att.lunch === 0) skipped++;
+          if (att.dinner === 0) skipped++;
+          const finalBill = u.monthlyFee - (skipped * u.cutRate);
+          const paid = Number(u.paidAmount || 0);
+          const due = finalBill - paid;
+          window.sendAdminBill(u.customId || 'SM-100', u.name, u.phone, finalBill, paid, due);
+        }, i * 1500);
+      });
+    };
+
+    // CSV Download
+    window.exportToCSV = () => {
+      let csv = "ID,Name,Phone,PassFee,CutRate,PaidAmount\n";
+      customers.forEach(c => {
+        csv += `${c.customId || 'SM-100'},${c.name},${c.phone},${c.monthlyFee},${c.cutRate},${c.paidAmount || 0}\n`;
+      });
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = `Mess_Report_${new Date().toISOString().split('T')[0]}.csv`;
+      link.click();
+    };
+
+    // Modals
+    window.openPayModal = (docId, name, bill, paid) => {
+      document.getElementById("payDocId").value = docId;
+      document.getElementById("payCustomerName").innerText = `${name} (बिल: ₹${bill} | आधी जमा: ₹${paid})`;
+      document.getElementById("payAmountInput").value = bill - paid;
+      document.getElementById("payModal").classList.remove("hidden");
+    };
+    window.closePayModal = () => document.getElementById("payModal").classList.add("hidden");
+
+    window.savePaymentEntry = async () => {
+      const docId = document.getElementById("payDocId").value;
+      const amt = Number(document.getElementById("payAmountInput").value);
+      await updateDoc(doc(db, "customers", docId), { paidAmount: amt });
+      closePayModal();
+    };
+
+    window.openEditCustomer = (docId) => {
+      const c = customers.find(x => x.docId === docId);
+      if (!c) return;
+      document.getElementById("editDocId").value = docId;
+      document.getElementById("editName").value = c.name;
+      document.getElementById("editPhone").value = c.phone;
+      document.getElementById("editMonthlyFee").value = c.monthlyFee;
+      document.getElementById("editCutRate").value = c.cutRate;
+      document.getElementById("editCustModal").classList.remove("hidden");
+    };
+    window.closeEditModal = () => document.getElementById("editCustModal").classList.add("hidden");
+
+    window.saveCustomerChanges = async () => {
+      const docId = document.getElementById("editDocId").value;
+      await updateDoc(doc(db, "customers", docId), {
+        name: document.getElementById("editName").value.trim(),
+        phone: document.getElementById("editPhone").value.trim(),
+        monthlyFee: Number(document.getElementById("editMonthlyFee").value),
+        cutRate: Number(document.getElementById("editCutRate").value)
+      });
+      closeEditModal();
+    };
+
+    window.openChangePinModal = () => {
+      document.getElementById("currentPinInput").value = "";
+      document.getElementById("newPinInput").value = "";
+      document.getElementById("pinModal").classList.remove("hidden");
+    };
+    window.closeChangePinModal = () => document.getElementById("pinModal").classList.add("hidden");
+
+    window.saveNewAdminPin = async () => {
+      const cur = document.getElementById("currentPinInput").value.trim();
+      const nxt = document.getElementById("newPinInput").value.trim();
+      if (cur !== adminSecurityPin) return alert("जुना पिन चुकीचा आहे!");
+      if (nxt.length !== 4) return alert("नवीन पिन ४ अंकांचा असावा!");
+
+      await setDoc(doc(db, "settings", "global"), { pin: nxt }, { merge: true });
+      adminSecurityPin = nxt;
+      alert("पिन बदलला!");
+      closeChangePinModal();
+    };
+
+    window.sendAdminBill = (id, name, phone, bill, paid, due) => {
+      const msg = `*सूर्यवंशी मेस व टिफिन सर्व्हिस* 🍱%0A%0Aनमस्कार *${name}* (ID: ${id}),%0Aचालू महिन्याचा हिशोब:%0A• एकूण देय बिल: *₹${bill}*%0A• जमा रक्कम: *₹${paid}*%0A• *शिल्लक बाकी: ₹${due}*%0A----------------------%0Aकृपया बाकी रक्कम जमा करावी. धन्यवाद! 🙏`;
+      window.open(`https://wa.me/91${phone}?text=${msg}`, '_blank');
+    };
+
+  </script>
+</body>
+</html>
